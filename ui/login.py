@@ -65,6 +65,8 @@ def _complete_login(source_val: str, email: Optional[str], credential: str, days
     try:
         init_db()
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print(f"DEBUG init_db error: {e}")
         st.error(f"Database error: {e}")
         return
@@ -124,6 +126,8 @@ def _complete_login(source_val: str, email: Optional[str], credential: str, days
         email_val = email
     session.close()
 
+    print(f"DEBUG _complete_login: user {user_id} ready, source={source_val}")
+
     st.session_state["garmin_email"] = email_val
     st.session_state["garmin_days_back"] = days_back
     st.session_state["authenticated"] = True
@@ -133,33 +137,42 @@ def _complete_login(source_val: str, email: Optional[str], credential: str, days
 
     existing_data = load_from_db(user_id)
     has_data = any(not df.empty for df in existing_data.values())
+    print(f"DEBUG _complete_login: has_data={has_data}")
 
     if has_data:
+        print("DEBUG _complete_login: has_data=True, showing cached data instantly")
         st.session_state["cached_data"] = existing_data
-        st.session_state["refresh_data"] = True
-        st.session_state["_silent_refresh"] = True
         st.rerun()
+        return
 
     source_labels = {"garmin": "Garmin", "oura": "Oura", "whoop": "Whoop"}
     source_label = source_labels.get(source_val, "Garmin")
+    print(f"DEBUG _complete_login: first-time user, fetching data from {source_label}")
     with st.spinner(f"Loading your health data from {source_label}..."):
         try:
             session2 = get_session()
             user_obj = session2.query(User).filter(User.id == user_id).first()
             session2.close()
             client_arg = client if source_val == "garmin" else None
+            print(f"DEBUG _complete_login: calling fetch_and_store_all, client_arg={'provided' if client_arg else 'None'}")
             result = fetch_and_store_all(user_obj, credential, days_back, client=client_arg)
+            print(f"DEBUG _complete_login: fetch_and_store_all completed, keys={list(result.keys())}")
             st.session_state["debug_log"] = result.pop("debug_log", [])
             st.session_state["cached_data"] = result
         except Exception as e:
+            import traceback
+            traceback.print_exc()
+            print(f"DEBUG _complete_login: fetch_and_store_all failed: {e}")
             st.error(f"Failed to load data from {source_label}: {e}. Try Demo Mode instead.")
             st.markdown("</div>", unsafe_allow_html=True)
             return
 
+    print("DEBUG _complete_login: data fetch complete, rerouting to dashboard")
     st.rerun()
 
 
 def render_login():
+    print("DEBUG render_login() called", flush=True)
     st.markdown(_landing_css(), unsafe_allow_html=True)
 
     col1, col2 = st.columns([1, 1], gap="large")
@@ -286,6 +299,7 @@ def render_login():
 
         btn_label = "Connect to Garmin" if source == "Garmin" else f"Connect to {source}"
         if not st.session_state.get("garmin_mfa_pending") and st.button(btn_label, type="primary", use_container_width=True):
+            import sys; print("DEBUG BUTTON CLICKED", source, file=sys.stderr)
             if source == "Oura Ring":
                 if not pat:
                     st.error("Please enter your Oura Personal Access Token.")
@@ -325,14 +339,7 @@ def render_login():
                     st.markdown("</div>", unsafe_allow_html=True)
                     return
                 print(f"DEBUG Login button handler: calling _complete_login for {source_val}")
-                try:
-                    _complete_login(source_val, email, password, days_back, client=client if source_val == "garmin" else None)
-                except Exception as e:
-                    import traceback
-                    print(f"DEBUG _complete_login error: {e}")
-                    traceback.print_exc()
-                    st.error(f"Login failed: {e}")
-                    st.markdown("</div>", unsafe_allow_html=True)
+                _complete_login(source_val, email, password, days_back, client=client if source_val == "garmin" else None)
                 return
 
         st.markdown("""

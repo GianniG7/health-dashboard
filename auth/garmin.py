@@ -91,38 +91,35 @@ class GarminClient:
         print(msg)
 
     def login(self, mfa_code: str = "") -> bool:
-        import signal
         try:
             if mfa_code:
                 self.client = Garmin(self.email, self._password, prompt_mfa=lambda: mfa_code)
             else:
                 self.client = Garmin(self.email, self._password)
 
-            def _handler(signum, frame):
-                raise TimeoutError("Garmin login timed out after 30s")
+            self._apply_timeout(self.client)
 
-            signal.signal(signal.SIGALRM, _handler)
-            signal.alarm(30)
-            try:
-                self.client.login()
-            finally:
-                signal.alarm(0)
-
+            self.client.login()
             self._log(f"Garmin login successful for {self.email}")
             self.last_error = ""
             self.mfa_required = False
             return True
-        except TimeoutError as e:
-            msg = str(e)
-            self._log(f"Garmin login timed out: {msg}")
-            self.last_error = msg
-            return False
         except Exception as e:
             msg = str(e)
             self._log(f"Garmin login failed: {msg}")
             self.last_error = msg
             self.mfa_required = "mfa" in msg.lower() or "two-factor" in msg.lower() or "2fa" in msg.lower() or "one-time code" in msg.lower()
             return False
+
+    def _apply_timeout(self, gc: Garmin, timeout: int = 10):
+        try:
+            garth_client = getattr(gc, "garth", None)
+            if garth_client is None:
+                return
+            garth_client.configure(timeout=timeout, retries=0)
+            self._log(f"  Applied timeout={timeout}s, retries=0 to garth client")
+        except Exception as e:
+            self._log(f"  Could not apply timeout: {e}")
 
     def fetch_heart_rates(self, start_date: datetime, end_date: datetime) -> list[dict]:
         if not self.client:

@@ -762,6 +762,7 @@ def _render_onboarding_tip():
 
 
 def main():
+    print("DEBUG main() called", flush=True)
     _init_session_state()
     init_db()
 
