@@ -1,0 +1,40 @@
+# Environment
+.env
+.env.local
+*.env
+
+# Data storage (SQLite DB + encryption key)
+data_storage/
+!data_storage/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Streamlit
+.streamlit/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Logs
+*.log

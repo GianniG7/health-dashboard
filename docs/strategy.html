@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Health Dashboard — Strategy & Roadmap</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:850px;margin:2rem auto;padding:0 1.5rem;line-height:1.7;color:#1a1a2e}h1{font-size:1.8rem}h2{font-size:1.3rem;color:#5B8FF9;margin-top:2rem;border-bottom:2px solid #5B8FF9;padding-bottom:0.3rem}h3{font-size:1.1rem;margin-top:1.5rem}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:0.9rem}th,td{border:1px solid #e5e7eb;padding:0.6rem 0.8rem;text-align:left}th{background:#f8f9fc;font-weight:600}tr:nth-child(even){background:#fafafa}.badge{display:inline-block;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.75rem;font-weight:600}.badge-critical{background:#fef2f2;color:#dc2626}.badge-medium{background:#fffbeb;color:#d97706}.badge-small{background:#f3f4f6;color:#6b7280}.day-box{background:#f8f9fc;border:1px solid #e5e7eb;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}.day-box h3{color:#1a1a2e;margin:0 0 0.5rem}.day-box .goal{color:#5B8FF9;font-weight:600;font-size:0.9rem}.day-box .verify{color:#10B981;font-size:0.85rem;margin-top:0.5rem}hr{border:none;border-top:1px solid #e5e7eb;margin:1.5rem 0}.product-box{border:1px solid #e5e7eb;border-radius:8px;padding:1rem;margin:1rem 0}.product-box .viability{display:inline-block;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.75rem;font-weight:600;margin-bottom:0.5rem}.viability-high{background:#f0fdf4;color:#16a34a}.viability-medium{background:#fffbeb;color:#d97706}.viability-low{background:#f3f4f6;color:#6b7280}code{background:#f3f4f6;padding:0.15rem 0.35rem;border-radius:4px;font-size:0.85rem}pre{background:#1a1a2e;color:#e5e7eb;padding:1rem;border-radius:8px;overflow-x:auto;font-size:0.85rem}</style></head><body>
+
+<h1>Health Dashboard — Project Strategy & Roadmap</h1>
+
+<h2>1. What This Project Does Well</h2>
+
+<p><strong>Architecture</strong> — Clean 7-package separation (db, auth, data, analytics, ui, utils, config). Each layer has a single responsibility. Data flows one direction: Garmin → fetch → process → store → query → analyze → display. This is correct and would scale to more data sources.</p>
+
+<p><strong>API resilience</strong> — The <code>_extract_ts_pairs</code> and multi-key fallback pattern in <code>auth/garmin.py</code> handles Garmin's inconsistent API responses. Per-data-type try/except isolation in <code>data/fetcher.py</code> means one broken data type doesn't crash the entire sync. This is the hardest thing to get right in Garmin integrations, and it's done well.</p>
+
+<p><strong>Demo data</strong> — <code>generate_demo_data(60)</code> produces 60 days of all 6 data types with realistic-ish circadian rhythms. This enabled development without ever hitting the real API. Every project should have this.</p>
+
+<p><strong>Insights engine</strong> — <code>insights.py</code> generates 10+ distinct insight types (HRV drops, sleep quality, body battery recharge, stress levels, activity levels) with severity categorization.</p>
+
+<p><strong>Visual consistency</strong> — Cards, tabs, badges, and chart utilities in <code>theme.py</code> create a consistent visual language. The purple-gradient-framed layout matches the reference design.</p>
+
+<p><strong>Forecasting</strong> — Holt-Winters with fallback to non-seasonal model. Handles the &lt;7 data points edge case cleanly.</p>
+
+<p><strong>Credentials security</strong> — Fernet encryption for Garmin passwords at rest. The key file pattern is the correct approach for local-only deployments.</p>
+
+<h2>2. Biggest Gaps & Weaknesses</h2>
+
+<h3>Critical (blocks shipping)</h3>
+<table>
+<tr><th>Gap</th><th>Why It Matters</th><th>Location</th></tr>
+<tr><td><strong>Zero tests</strong></td><td>No pytest, no CI. One refactor breaks the sleep processor and you won't know until runtime.</td><td>Entire project</td></tr>
+<tr><td><strong>No error boundaries in UI</strong></td><td>Missing data crashes pages with KeyError or IndexError. User sees a traceback, not a friendly message.</td><td>All 6 UI pages</td></tr>
+<tr><td><strong>cache.py is dead code</strong></td><td>TTL cache exists but is never imported. Every page recomputes on every rerun.</td><td>utils/cache.py</td></tr>
+<tr><td><strong>Forecast has no confidence intervals</strong></td><td>Holt-Winters shows a single line with no uncertainty band. User can't tell if prediction is +/- 5% or +/- 30%.</td><td>analytics/predictions.py</td></tr>
+</table>
+
+<h3>Medium (slows iteration)</h3>
+<table>
+<tr><th>Gap</th><th>Why It Matters</th></tr>
+<tr><td>No Docker/reproducible setup</td><td>New contributor needs to manually install Python 3.9, pip packages, and figure out the run command.</td></tr>
+<tr><td>No data export</td><td>Users can't download their data as CSV. Data enters, is displayed, and can't leave.</td></tr>
+<tr><td>No multi-user auth</td><td>Two users sharing the same machine share session state. No user switching.</td></tr>
+<tr><td>VO2 Max is missing</td><td>Marquee health metric. Garmin exposes it via get_personal_records().</td></tr>
+<tr><td>Plotly template applied inconsistently</td><td>Some charts use apply_theme(), others manually inline the same dict.</td></tr>
+</table>
+
+<h3>Small (nice-to-fix)</h3>
+<ul>
+<li>profile.py badge background #F8F9FC is nearly invisible</li>
+<li>hrv_stress.py imports make_subplots but doesn't meaningfully use it</li>
+<li>predictions.py uses hardcoded weights that duplicate scores.py logic</li>
+<li>processor.py has cap_outliers, resample_hourly, resample_daily — all defined, never called</li>
+<li>No .gitignore — checking in data_storage/ or .env would leak credentials</li>
+</ul>
+
+<h2>3. Prioritized 7-Day Build Plan</h2>
+
+<div class="day-box">
+<h3>Day 1 — Foundation (tests + Docker)</h3>
+<div class="goal">Goal: Can't ship untested. Fix zero-test gap.</div>
+<ul>
+<li>tests/conftest.py — fixture that calls generate_demo_data(60)</li>
+<li>tests/test_processor.py — test _to_timestamp() with epoch ms, s, ISO 8601, None, invalid</li>
+<li>tests/test_scores.py — test compute_sleep_score() with known inputs/outputs</li>
+<li>tests/test_trends.py — test week_over_week() with a 14-row dataframe</li>
+<li>tests/test_predictions.py — test forecast_simple() returns correct shape</li>
+<li>tests/test_demo_data.py — test all 7 keys exist, correct types, non-empty</li>
+<li>tests/test_fetcher.py — mock GarminClient, verify _store_* edge cases</li>
+<li>Dockerfile, .gitignore, Makefile</li>
+</ul>
+<div class="verify">✓ Verified by: make test passes with 15+ tests</div>
+</div>
+
+<div class="day-box">
+<h3>Day 2 — Error Boundaries + Data Export</h3>
+<div class="goal">Goal: Pages never crash. Users can download their data.</div>
+<ul>
+<li>utils/safe_render.py — decorator wrapping render functions in try/except</li>
+<li>Apply wrapper to all 6 render_* functions</li>
+<li>ui/export.py — sidebar link, checkboxes per data type, st.download_button CSV</li>
+</ul>
+<div class="verify">✓ Verified by: Remove HRV from demo data → HRV tab shows friendly card, not red error</div>
+</div>
+
+<div class="day-box">
+<h3>Day 3 — Forecasting (confidence intervals + accuracy)</h3>
+<div class="goal">Goal: Predictions are useful, not misleading.</div>
+<ul>
+<li>_bootstrap_ci() — 80%/95% confidence intervals from Holt-Winters residuals</li>
+<li>Update forecast functions to return (dates, forecast, lower_ci, upper_ci)</li>
+<li>Render shaded band in predictions.py using fig.add_trace(fill='tonexty')</li>
+<li>Add MAPE metric card for forecast accuracy</li>
+</ul>
+<div class="verify">✓ Verified by: Forecast chart shows shaded confidence band; hover says "± 12 ms"</div>
+</div>
+
+<div class="day-box">
+<h3>Day 4 — VO2 Max + Missing Metrics</h3>
+<div class="goal">Goal: Add the most requested missing metric.</div>
+<ul>
+<li>VO2Max model in db/models.py</li>
+<li>fetch_vo2max() in GarminClient</li>
+<li>process_vo2max() in processor.py</li>
+<li>_store_vo2max() in fetcher.py</li>
+<li>VO2 Max card on dashboard</li>
+</ul>
+<div class="verify">✓ Verified by: Dashboard shows VO2 Max card with sparkline</div>
+</div>
+
+<div class="day-box">
+<h3>Day 5 — Weekly Report</h3>
+<div class="goal">Goal: Users get a weekly summary they can screenshot or share.</div>
+<ul>
+<li>analytics/report.py — generate_weekly_summary() returning avg sleep, HRV, stress trend, top insight</li>
+<li>ui/report.py — 3 KPI cards + mini chart + insight text</li>
+<li>"Download as PNG" button</li>
+</ul>
+<div class="verify">✓ Verified by: Weekly report page matches card design language</div>
+</div>
+
+<div class="day-box">
+<h3>Day 6 — Docker + CI + Deployment Prep</h3>
+<div class="goal">Goal: One-click deploy. Someone else can run this.</div>
+<ul>
+<li>docker-compose.yml — single service, port 8505, data_storage/ volume</li>
+<li>.github/workflows/test.yml — make test on push + PR</li>
+<li>README.md with quick start, Docker command, screenshot</li>
+<li>Pin versions in requirements.txt</li>
+</ul>
+<div class="verify">✓ Verified by: docker compose up starts the app; CI passes</div>
+</div>
+
+<div class="day-box">
+<h3>Day 7 — Polish + Ship</h3>
+<div class="goal">Goal: Fix small issues, add loading states, ship.</div>
+<ul>
+<li>Fix profile.py badge color</li>
+<li>Remove dead imports and code</li>
+<li>Add skeleton loading screens to dashboard</li>
+<li>Final review: open every page in demo mode, verify zero tracebacks</li>
+</ul>
+<div class="verify">✓ Verified by: All pages load without errors in demo mode</div>
+</div>
+
+<h2>4. Sellable Products</h2>
+
+<div class="product-box">
+<span class="viability viability-high">High</span>
+<h3>"Readiness Score" API</h3>
+<p>The composite metric (sleep 35% + recovery 40% + HRV 25%) is unique. Sports coaches, HRV apps, and wellness startups would pay for this as an API endpoint. Needs: Standalone FastAPI microservice, API key auth, rate limiting, docs.</p>
+</div>
+
+<div class="product-box">
+<span class="viability viability-medium">Medium</span>
+<h3>Garmin → Insights Engine</h3>
+<p>Few tools convert Garmin data into English sentences. Package as CLI tool or library.</p>
+</div>
+
+<div class="product-box">
+<span class="viability viability-low">Low-Medium</span>
+<h3>White-label dashboard template</h3>
+<p>Streamlit dashboards are hard to whitelabel. Would need to rebuild in Next.js/React.</p>
+</div>
+
+<div class="product-box">
+<span class="viability viability-medium">Medium</span>
+<h3>Weekly sleep/readiness report PDF</h3>
+<p>Automated weekly summaries via email. Competitive with Whoop/Oura paid features. Needs: SendGrid/Resend, cron generation, unsubscribe flow.</p>
+</div>
+
+<h3>Best path to revenue</h3>
+<p>Package <code>analytics/</code> as <code>health-analytics</code> pip package:</p>
+<pre>from health_analytics import compute_readiness, generate_insights, forecast_hrv
+scores = compute_readiness(sleep_df, hrv_df, stress_df, bb_df, daily_df)</pre>
+<p>Zero UI, zero Streamlit, zero Garmin dependency. Just clean functions accepting DataFrames and returning dicts. Sell to Garmin app developers, health dashboards, wearable data aggregators.</p>
+
+<h2>5. Session Structure for Maximum Progress</h2>
+
+<h3>Per-Session Template</h3>
+<pre>1. Pull last AGENTS.md (30s)
+2. State one goal as a testable outcome (1 min)
+3. Run current tests / verify app in demo mode (1 min)
+4. Do the work (30-90 min)
+5. Run tests again / verify in browser (2 min)
+6. Update AGENTS.md with what changed (2 min)</pre>
+
+<h3>Rules</h3>
+<p><strong>No multi-goal sessions</strong> — "Add VO2 Max + fix tests + improve the forecast chart" means all three are half-done. Pick one. Finish it. Move on.</p>
+
+<p><strong>Test before and after every change</strong> — Without tests, you can't tell if you broke something. Day 1 prioritizes test infrastructure for exactly this reason.</p>
+
+<p><strong>AGENTS.md as session log</strong> — Date, goal, files changed, decisions made, next steps. Without it, every session starts from zero context.</p>
+
+<p><strong>Demo-first development</strong> — Never test against the real Garmin API during development. Always use <code>generate_demo_data()</code>. The real API is slow, rate-limited, and format-inconsistent.</p>
+
+<p><strong>Commit per done day</strong> — Each day of the 7-day plan should be one commit. Message: "day 3: forecast confidence intervals + validation".</p>
+
+<h3>What to Avoid</h3>
+<ul>
+<li>Tweaking CSS beyond what's necessary — chasing pixel perfection returns near-zero value</li>
+<li>Adding new Garmin data types (hydration, nutrition, glucose) — each adds ~200 lines with no guarantee the API returns the data</li>
+<li>Refactoring app.py routing to Streamlit pages/ — works now, marginal gain for a &lt;10 page app</li>
+<li>Over-engineering the forecast model (SARIMA, Prophet, LSTM) — Holt-Winters is within 90% accuracy for health time series, 50x simpler</li>
+</ul>
+
+</body></html>

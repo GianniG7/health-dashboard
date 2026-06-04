@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitalis — Your Health Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Figtree', 'system-ui', 'sans-serif'] },
+          colors: {
+          primary: '#0891B2',   primaryDark: '#066E8A',
+          secondary: '#22D3EE', cta: '#059669',
+          ctaHover: '#047857',  bgLight: '#ECFEFF',
+          textDark: '#164E63',
+          },
+          boxShadow: {
+          'neumorph': '-5px -5px 15px rgba(255,255,255,0.8), 5px 5px 15px rgba(6,145,178,0.1)',
+          'neumorph-lg': '-8px -8px 25px rgba(255,255,255,0.8), 8px 8px 25px rgba(6,145,178,0.08)',
+          'soft': '0 4px 24px rgba(6,145,178,0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Figtree', system-ui, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: #ECFEFF; color: #164E63; }
+    .nav-blur { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .gradient-text { background: linear-gradient(135deg, #0891B2 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .btn-primary { background: #059669; color: white; transition: all 0.2s ease; }
+    .btn-primary:hover { background: #047857; transform: translateY(-1px); box-shadow: 0 8px 25px rgba(5,150,105,0.3); }
+    .btn-ghost { border: 1.5px solid #0891B2; color: #0891B2; transition: all 0.2s ease; }
+    .btn-ghost:hover { background: #0891B2; color: white; transform: translateY(-1px); }
+    .card-soft { background: rgba(255,255,255,0.75); backdrop-filter: blur(12px); border-radius: 20px; box-shadow: -5px -5px 15px rgba(255,255,255,0.8), 5px 5px 15px rgba(6,145,178,0.1); border: 1px solid rgba(255,255,255,0.5); }
+    .card-glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-radius: 20px; box-shadow: 0 4px 24px rgba(6,145,178,0.08); border: 1px solid rgba(255,255,255,0.6); }
+    .feature-icon { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: -3px -3px 8px rgba(255,255,255,0.8), 3px 3px 8px rgba(6,145,178,0.08); }
+    .mockup-float { animation: float 6s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    .star { color: #f59e0b; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    @media (prefers-reduced-motion: reduce) { .mockup-float { animation: none; } html { scroll-behavior: auto; } .btn-primary:hover { transform: none; } .btn-ghost:hover { transform: none; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="fixed top-4 left-4 right-4 z-50 max-w-6xl mx-auto">
+    <div class="card-glass px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-cta flex items-center justify-center text-white text-sm font-bold">V</div>
+        <span class="text-lg font-semibold text-textDark">Vitalis</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-textDark/70">
+        <a href="#features" class="hover:text-primary transition-colors duration-200">Features</a>
+        <a href="#testimonials" class="hover:text-primary transition-colors duration-200">Testimonials</a>
+        <a href="#pricing" class="hover:text-primary transition-colors duration-200">Pricing</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="#download" class="hidden sm:inline-block btn-ghost px-5 py-2 rounded-full text-sm font-semibold">Sign In</a>
+        <a href="#download" class="btn-primary px-5 py-2 rounded-full text-sm font-semibold">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+      <div class="flex-1 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-1.5 text-sm font-medium text-primary shadow-soft mb-6">
+          <span class="w-2 h-2 rounded-full bg-cta animate-pulse"></span>
+          Trusted by 10,000+ health enthusiasts
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-textDark">
+          Your Health,<br>
+          <span class="gradient-text">Beautifully Tracked</span>
+        </h1>
+        <p class="mt-5 text-lg sm:text-xl text-textDark/60 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+          Connect your Garmin, Apple Health, or WearOS — Vitalis turns your biometric data into stunning insights, trends, and predictions.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
+          <a href="#download" class="btn-primary px-8 py-3.5 rounded-full text-base font-semibold inline-flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download Free
+          </a>
+          <a href="#features" class="btn-ghost px-8 py-3.5 rounded-full text-base font-semibold">See Features</a>
+        </div>
+        <div class="mt-8 flex items-center gap-5 justify-center lg:justify-start text-sm text-textDark/50">
+          <div class="flex -space-x-2">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-purple-500 border-2 border-white"></div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 border-2 border-white"></div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white"></div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 border-2 border-white"></div>
+          </div>
+          <span><strong class="text-textDark">4.9</strong> avg rating · 2.4k+ reviews</span>
+        </div>
+      </div>
+      <div class="flex-1 flex justify-center">
+        <div class="mockup-float relative w-64 sm:w-72">
+          <div class="card-soft p-4">
+            <div class="rounded-2xl overflow-hidden bg-white">
+              <div class="bg-gradient-to-r from-primary to-cta px-4 py-3 flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-red-400"></div>
+                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+                <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                <span class="text-white/80 text-xs font-medium ml-1">Vitalis</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-textDark">Today's HRV</span>
+                  <span class="text-xs text-textDark/40">62 ms</span>
+                </div>
+                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div class="h-full w-3/4 bg-gradient-to-r from-primary to-secondary rounded-full"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-textDark">Sleep Score</span>
+                  <span class="text-xs text-textDark/40">85</span>
+                </div>
+                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div class="h-full w-4/5 bg-gradient-to-r from-secondary to-cta rounded-full"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-textDark">Stress Level</span>
+                  <span class="text-xs text-textDark/40">Low</span>
+                </div>
+                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div class="h-full w-1/5 bg-gradient-to-r from-cta to-emerald-300 rounded-full"></div>
+                </div>
+                <div class="pt-2 border-t border-gray-100 flex justify-between items-center">
+                  <span class="text-xs text-textDark/50">Trending ↑ 12%</span>
+                  <span class="text-xs font-semibold text-cta">Optimal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -bottom-3 -left-3 card-soft px-3 py-2 text-sm font-medium text-textDark">
+            <span class="text-cta">↑</span> 12% better this week
+          </div>
+          <div class="absolute -top-3 -right-3 card-soft px-3 py-2 text-sm font-medium text-textDark">
+            ❤️ HRV Optimal
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Bar -->
+  <section class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto text-center">
+      <p class="text-sm font-medium text-textDark/40 uppercase tracking-widest mb-8">Integrates with your favorite devices</p>
+      <div class="flex flex-wrap items-center justify-center gap-10 sm:gap-16 text-textDark/20">
+        <span class="text-2xl font-bold tracking-tight" style="color: #164E63;">Garmin</span>
+        <span class="text-2xl font-bold tracking-tight" style="color: #164E63;">⌚ Apple Watch</span>
+        <span class="text-2xl font-bold tracking-tight" style="color: #164E63;">⚡ WearOS</span>
+        <span class="text-2xl font-bold tracking-tight" style="color: #164E63;">❤️ Fitbit</span>
+        <span class="text-2xl font-bold tracking-tight" style="color: #164E63;">📱 Health Connect</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold text-textDark">Everything you need to<br><span class="gradient-text">understand your body</span></h2>
+        <p class="mt-4 text-lg text-textDark/60">Real-time biometric tracking, predictive analytics, and beautiful visualizations — all in one place.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">❤️</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">Heart Rate & HRV</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Real-time heart rate monitoring and Heart Rate Variability analysis with trend tracking and zone detection.</p>
+        </div>
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">💤</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">Sleep Analytics</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Deep sleep, REM, light sleep stages with sleep score calculation and personalized improvement tips.</p>
+        </div>
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">🧘</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">Stress & Recovery</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Daily stress scores, recovery insights, and guided recommendations to optimize your well-being.</p>
+        </div>
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">📈</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">Trends & Insights</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Long-term trends with beautiful charts, correlations between metrics, and weekly/monthly reports.</p>
+        </div>
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">🔮</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">AI Predictions</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Machine learning models predict your future health trends, flag anomalies, and suggest preventive action.</p>
+        </div>
+        <div class="card-glass p-6 hover:shadow-neumorph-lg transition-shadow duration-300">
+          <div class="feature-icon bg-white mb-4">🔗</div>
+          <h3 class="text-lg font-semibold text-textDark mb-2">Garmin Connect Sync</h3>
+          <p class="text-sm text-textDark/50 leading-relaxed">Seamless two-way sync with Garmin Connect. All your activities, sleep, and stress data automatically imported.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white/40">
+    <div class="max-w-6xl mx-auto text-center">
+      <h2 class="text-3xl sm:text-4xl font-bold text-textDark mb-4">See it in <span class="gradient-text">action</span></h2>
+      <p class="text-lg text-textDark/60 mb-12 max-w-xl mx-auto">A clean, intuitive dashboard that makes your health data meaningful at a glance.</p>
+      <div class="card-soft p-4 sm:p-8 inline-block max-w-4xl w-full">
+        <img src="https://placehold.co/1200x700/ECFEFF/0891B2?text=Dashboard+Preview&font=figtree" alt="Vitalis Dashboard Preview" class="rounded-xl w-full">
+      </div>
+      <div class="flex justify-center gap-3 mt-6">
+        <div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-primary/30"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-primary/30"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-primary/30"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold text-textDark">Loved by <span class="gradient-text">thousands</span></h2>
+        <p class="mt-4 text-lg text-textDark/60">See what our users are saying about their Vitalis experience.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card-glass p-6">
+          <div class="flex items-center gap-1 mb-3">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="text-sm text-textDark/70 leading-relaxed mb-4">"I've tried countless health apps, but Vitalis is the first one that actually made me understand my HRV and sleep patterns. The predictions are eerily accurate."</p>
+          <div class="flex items-center gap-3">
+            <div class="avatar bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white text-sm font-semibold">SK</div>
+            <div>
+              <p class="text-sm font-semibold text-textDark">Sarah K.</p>
+              <p class="text-xs text-textDark/40">Runner · 8 months</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-glass p-6">
+          <div class="flex items-center gap-1 mb-3">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="text-sm text-textDark/70 leading-relaxed mb-4">"The stress tracking feature changed my life. I can now see exactly what impacts my recovery — work meetings, late meals, even certain workouts. Game changer."</p>
+          <div class="flex items-center gap-3">
+            <div class="avatar bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-sm font-semibold">MR</div>
+            <div>
+              <p class="text-sm font-semibold text-textDark">Marcus R.</p>
+              <p class="text-xs text-textDark/40">Biohacker · 1 year</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-glass p-6">
+          <div class="flex items-center gap-1 mb-3">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="text-sm text-textDark/70 leading-relaxed mb-4">"Finally, a health dashboard that doesn't look like it's from 2010. The charts are beautiful and the Garmin sync just works. Highly recommend."</p>
+          <div class="flex items-center gap-3">
+            <div class="avatar bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white text-sm font-semibold">EL</div>
+            <div>
+              <p class="text-sm font-semibold text-textDark">Emily L.</p>
+              <p class="text-xs text-textDark/40">Triathlete · 6 months</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="py-20 px-4 sm:px-6 lg:px-8 bg-white/40">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold text-textDark">Simple, transparent <span class="gradient-text">pricing</span></h2>
+        <p class="mt-4 text-lg text-textDark/60">Start free, upgrade when you need more power.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div class="card-glass p-6 text-center">
+          <h3 class="text-lg font-semibold text-textDark mb-1">Free</h3>
+          <p class="text-3xl font-bold text-textDark mb-1">$0</p>
+          <p class="text-sm text-textDark/40 mb-6">Forever free</p>
+          <ul class="text-sm text-textDark/60 space-y-3 mb-8 text-left">
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Basic dashboard</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> 7-day history</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Heart rate & sleep</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Garmin sync</li>
+          </ul>
+          <a href="#download" class="btn-ghost w-full py-2.5 rounded-full text-sm font-semibold inline-block">Get Started</a>
+        </div>
+        <div class="card-soft p-6 text-center relative border-2 border-primary">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-semibold px-4 py-1 rounded-full">Most Popular</div>
+          <h3 class="text-lg font-semibold text-textDark mb-1">Pro</h3>
+          <p class="text-3xl font-bold text-textDark mb-1">$9</p>
+          <p class="text-sm text-textDark/40 mb-6">Per month</p>
+          <ul class="text-sm text-textDark/60 space-y-3 mb-8 text-left">
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Everything in Free</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Full history</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> AI predictions</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Stress & recovery</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Export reports</li>
+          </ul>
+          <a href="#download" class="btn-primary w-full py-2.5 rounded-full text-sm font-semibold inline-block">Start Free Trial</a>
+        </div>
+        <div class="card-glass p-6 text-center">
+          <h3 class="text-lg font-semibold text-textDark mb-1">Team</h3>
+          <p class="text-3xl font-bold text-textDark mb-1">$19</p>
+          <p class="text-sm text-textDark/40 mb-6">Per month</p>
+          <ul class="text-sm text-textDark/60 space-y-3 mb-8 text-left">
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Everything in Pro</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Up to 5 members</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Team dashboard</li>
+            <li class="flex items-center gap-2"><span class="text-cta">✓</span> Priority support</li>
+          </ul>
+          <a href="#download" class="btn-ghost w-full py-2.5 rounded-full text-sm font-semibold inline-block">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download CTA -->
+  <section id="download" class="py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="card-soft p-10 sm:p-16">
+        <h2 class="text-3xl sm:text-4xl font-bold text-textDark mb-4">Ready to take control of<br>your <span class="gradient-text">health journey</span>?</h2>
+        <p class="text-lg text-textDark/60 mb-10 max-w-lg mx-auto">Join 10,000+ users who have transformed the way they understand their body.</p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#" class="btn-primary px-8 py-4 rounded-full text-base font-semibold inline-flex items-center gap-3 min-w-[200px] justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            Download for iOS
+          </a>
+          <a href="#" class="btn-primary px-8 py-4 rounded-full text-base font-semibold inline-flex items-center gap-3 min-w-[200px] justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14z"/><path d="M9.5 15.5v-7L15 12l-5.5 3.5z"/></svg>
+            Download for Android
+          </a>
+        </div>
+        <p class="mt-6 text-sm text-textDark/40">Free on the App Store and Google Play · No account required</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-white/50">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-cta flex items-center justify-center text-white text-xs font-bold">V</div>
+        <span class="text-sm font-semibold text-textDark">Vitalis</span>
+      </div>
+      <div class="flex items-center gap-6 text-sm text-textDark/50">
+        <a href="#" class="hover:text-primary transition-colors">Privacy</a>
+        <a href="#" class="hover:text-primary transition-colors">Terms</a>
+        <a href="#" class="hover:text-primary transition-colors">Support</a>
+        <a href="#" class="hover:text-primary transition-colors">Contact</a>
+      </div>
+      <p class="text-sm text-textDark/30">© 2026 Vitalis. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

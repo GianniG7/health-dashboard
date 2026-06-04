@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>My Prompting Cheat Sheet</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:800px;margin:2rem auto;padding:0 1.5rem;line-height:1.7;color:#1a1a2e}h1{font-size:1.8rem}h2{font-size:1.3rem;color:#5B8FF9;margin-top:2rem}h3{font-size:1.1rem;margin-top:1.5rem}strong{color:#1a1a2e}.highlight{background:#f0f4ff;padding:0.75rem 1rem;border-radius:8px;border-left:3px solid #5B8FF9;margin:1rem 0}.missing{background:#fef2f2;padding:0.75rem 1rem;border-radius:8px;border-left:3px solid #EC4899;margin:1rem 0}.good{background:#f0fdf4;padding:0.75rem 1rem;border-radius:8px;border-left:3px solid #10B981;margin:1rem 0}hr{border:none;border-top:1px solid #e5e7eb;margin:1.5rem 0}.rule{margin:1rem 0;padding:0.75rem 1rem;background:#f8f9fc;border-radius:8px;border:1px solid #e5e7eb}.rule strong{color:#5B8FF9}.lesson{color:#6B7280;font-size:0.9rem;font-style:italic}</style></head><body>
+
+<h1>My Personal Prompting Cheat Sheet</h1>
+
+<h2>Last-5 Prompt Postmortem</h2>
+
+<h3>Prompt 1: "make the dashboard look similar to the image provided"</h3>
+
+<div class="good"><strong>Good:</strong> Clear intent, single goal, no ambiguity about <em>what</em> you wanted.</div>
+
+<div class="missing"><strong>Missing:</strong> You assumed I could see the image. No description, no URL, no fallback. When you hit the model's limitation (no image input), you didn't pivot — you just retried the same approach three more times.</div>
+
+<div class="highlight"><strong>Rewrite for 2x quality:</strong> "Redesign the dashboard layout to match this reference: [paste image]. Since you may not see images, here's the layout: top header bar (avatar + icons + period tabs), then a 3-row grid (big KPI + line chart | donut + progress bars + mini chart | mini bar chart + dual line chart). Colors: blue #5B8FF9, teal #3DD9C5, purple #A855F7. Purple gradient page background."</div>
+
+<p class="lesson">Lesson: When AI can't process something (images, audio), describe it in 5 sentences instead of retrying.</p>
+
+<hr>
+
+<h3>Prompt 2: "make the layout like the first link: https://..."</h3>
+
+<div class="good"><strong>Good:</strong> Provided a URL as fallback. Knew the image was from Pinterest and shared the source.</div>
+
+<div class="missing"><strong>Missing:</strong> Still relied on image parsing — no description of what you saw. Repeated the same approach after I already told you I can't view images. Cost you 3 back-and-forth rounds.</div>
+
+<div class="highlight"><strong>Rewrite for 2x quality:</strong> Same as above — URL + text description of the visual layout.</div>
+
+<hr>
+
+<h3>Prompt 3: "make the color of the words more visible with the purple background"</h3>
+
+<div class="good"><strong>Good:</strong> Specific, actionable. Identified a real UI problem (contrast).</div>
+
+<div class="missing"><strong>Missing:</strong> Didn't say <em>which</em> text. Purple background affects: header bar (avatar name, icons), period buttons, page titles on other pages. I had to guess. Also didn't say <em>what color</em> you wanted — I assumed white, but you might have wanted a lighter purple or bold effect.</div>
+
+<div class="highlight"><strong>Rewrite for 2x quality:</strong> "The text in the header bar (name 'User', the icons, and the Today/This week/This month buttons) is hard to read against the purple gradient background. Make all of it white (#FFFFFF). The sidebar text is fine since it has a white background."</div>
+
+<p class="lesson">Lesson: Name the specific elements + give the color value.</p>
+
+<hr>
+
+<h3>Prompt 4: "make all the text with the purple background behind it into white color"</h3>
+
+<div class="good"><strong>Good:</strong> Clarified the scope ("all" text) and gave the specific color (white). Much clearer than the previous version.</div>
+
+<div class="missing"><strong>Missing:</strong> Still had me chasing text across 6 page files because "all text" could mean page titles on every page, section headings, etc. A short example would have saved time: "like the 'Sleep' page title, 'HRV & Stress Balance' heading".</div>
+
+<hr>
+
+<h3>Prompt 5: "Continue if you have next steps" (a follow-up prompt)</h3>
+
+<div class="good"><strong>Good:</strong> Gave me permission to either continue or stop. This is useful when you're not sure if work is done. It prevents the AI from over-pivoting.</div>
+
+<div class="missing"><strong>Missing:</strong> Could have been more explicit: "Stop and ask if unsure" vs "Proceed if you're confident."</div>
+
+<h2>My Prompting Rules</h2>
+
+<div class="rule"><strong>Rule 1 — Use the "Context + Intent + Constraint" sandwich</strong><br>
+"I want [outcome], in the style of [reference], constrained by [limitation]."<br>
+Don't just say what. Say how it should look/feel and what NOT to do.</div>
+
+<div class="rule"><strong>Rule 2 — When a capability fails, describe instead of retrying</strong><br>
+AI can't see images? Write 5 lines of visual description. Can't run code? Paste the logic. Every retry of a broken approach wastes a round.</div>
+
+<div class="rule"><strong>Rule 3 — Name the targets, not the problem area</strong><br>
+Not: "text on purple bg is hard to read" → I search 6 files.<br>
+But: "the 'User' label, icon row, and period buttons in the top bar" → I fix exactly those 3 things.</div>
+
+<div class="rule"><strong>Rule 4 — Give the concrete value, not a direction</strong><br>
+Not: "make it lighter" or "make it more visible"<br>
+But: "make it white (#FFFFFF)" or "use 600 font weight"</div>
+
+<div class="rule"><strong>Rule 5 — One request per message for UI tweaks</strong><br>
+"Fix the header text colors" then "Now fix the period buttons" — each gets my full attention.</div>
+
+<div class="rule"><strong>Rule 6 — If the model takes a wrong direction, redirect immediately</strong><br>
+You did this well: you told me purple bg text is hard to read → I made the main area light gray → you didn't like that → you clarified "white text on purple." The redirect worked because it was specific.</div>
+
+<div class="rule"><strong>Rule 7 — Tell me when to proceed and when to ask</strong><br>
+"Continue if you're confident, stop and ask if unsure" is a great closing pattern.</div>
+
+<div class="rule"><strong>Rule 8 — For visual designs, always include: colors, layout grid, and a fallback description</strong><br>
+AI can't see images. Always pair a URL with: "2-column layout, dark mode, accent color #xyz, KPI cards at the top, chart below."</div>
+
+<div class="rule"><strong>Rule 9 — If you want a specific format, show me an example</strong><br>
+"Return the response as a table with columns: Issue, Severity, Suggestion" — one example is worth 10 instructions.</div>
+
+<div class="rule"><strong>Rule 10 — When something works, tell me why</strong><br>
+"That fixed it because ______" — this trains the model on what you value and reduces guesswork next time.</div>
+
+</body></html>
